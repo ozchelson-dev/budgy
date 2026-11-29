@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <title>Patrimonio — Nelson</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-cream: #F7F5F0;
+      --surface-white: #FFFFFF;
+      --surface-soft: #EFECE6;
+      --surface-dark: #1F211F;
+      --text-primary: #1A1B1A;
+      --text-secondary: #6E6D68;
+      --accent-green: #2E854B;
+      --accent-green-light: #E3F1E8;
+      --accent-green-bright: #6EE799;
+      --accent-red: #C84B31;
+      --accent-red-light: #F9E6E2;
+      --border-subtle: #E5E1D8;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 22px;
+      position: relative;
+    }
+
+    .sync-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9E9D98;
+    }
+    .sync-dot.online { background: var(--accent-green); }
+    .sync-dot.syncing { background: #EAB308; animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .greeting h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .greeting p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      margin-bottom: 18px;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Dark Hero Card (Inicio) */
+    .hero-card {
+      background: var(--surface-dark);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(31, 33, 31, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: #A8A7A2;
+    }
+
+    .range-pills {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.08);
+      padding: 3px;
+      border-radius: 99px;
+    }
+
+    .range-pill {
+      background: transparent;
+      border: none;
+      color: #A8A7A2;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .range-pill.active {
+      background: var(--bg-cream);
+      color: var(--text-primary);
+    }
+
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      margin-bottom: 4px;
+    }
+
+    .hero-delta {
+      font-size: 13px;
+      color: var(--accent-green-bright);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .hero-chart {
+      width: 100%;
+      height: 76px;
+    }
+
+    /* Quick Action Buttons */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .action-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .action-btn:active { transform: scale(0.97); }
+
+    .action-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .action-btn.ingreso .action-icon { background: var(--accent-green-light); color: var(--accent-green); }
+    .action-btn.gasto .action-icon { background: var(--accent-red-light); color: var(--accent-red); }
+    .action-btn.transf .action-icon { background: #E4E7EC; color: #344054; }
+
+    .action-btn span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Section Headers & Cards */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-small {
+      background: var(--text-primary);
+      color: #FFF;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-list {
+      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 6px 16px;
+      margin-bottom: 16px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cat-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .item-amount {
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .amt-pos { color: var(--accent-green); }
+    .amt-neg { color: var(--accent-red); }
+
+    /* Vertical Timeline (Proyección Unificada) */
+    .timeline-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--surface-white);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .timeline-controls select {
+      border: none;
+      background: var(--surface-soft);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timeline-wrapper {
+      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 74px 28px 1fr;
+      align-items: center;
+      min-height: 54px;
+      position: relative;
+    }
+
+    .tl-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .tl-axis {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tl-axis::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-subtle);
+    }
+
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #8E8D88;
+      z-index: 2;
+      border: 2px solid var(--surface-white);
+    }
+
+    .timeline-row.today {
+      background: var(--accent-green-light);
+      border-radius: 12px;
+      margin: 4px -8px;
+      padding: 0 8px;
+    }
+
+    .timeline-row.today .tl-date {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .timeline-row.today .tl-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-green);
+    }
+
+    .timeline-row.future .tl-dot {
+      background: #3B82F6;
+    }
+
+    .tl-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-left: 8px;
+    }
+
+    .tl-event-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tl-event-type {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .tl-balance {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .strip-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+    .strip-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Cuentas (Institution Cards) */
+    .inst-card {
+      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .inst-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .inst-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .product-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+    .product-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .tag-debito { background: var(--surface-soft); color: var(--text-primary); }
+    .tag-inversion { background: var(--accent-green-light); color: var(--accent-green); }
+    .tag-credito { background: var(--accent-red-light); color: var(--accent-red); }
+
+    /* Recurrentes Filter Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-tab.active {
+      background: var(--surface-dark);
+      color: #FFF;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(247, 245, 240, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 18px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active { color: var(--text-primary); }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--bg-cream);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px 28px 0 0;
+      padding: 22px 20px 30px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 700; }
+
+    .close-btn {
+      background: var(--surface-soft);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-white);
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--surface-dark);
+      color: #FFF;
+      border: none;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      width: 100%;
+      background: var(--surface-white);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 11px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .delete-link {
+      color: var(--accent-red);
+      font-size: 11px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Header -->
+  <header>
+    <div class="brand-logo">
+      <svg class="logo-mark" viewBox="0 0 44 24" fill="none">
+        <path d="M2 22C2 12 9 4 18 4C24 4 28 8 32 14L25 22H2Z" fill="#1F211F"/>
+        <path d="M28 22L34 15C38 18 41 20 42 22H28Z" fill="#1F211F"/>
+      </svg>
+    </div>
+    <button class="sync-badge" onclick="openDriveModal()" id="syncBadge">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">Local (Offline)</span>
+    </button>
+  </header>
+
+  <div class="greeting">
+    <h1>Hola, Nelson.</h1>
+    <p id="subGreeting">Tu patrimonio neto en tiempo real.</p>
+  </div>
+
+  <!-- ==================== 1. INICIO ==================== -->
+  <section id="view-inicio" class="view active">
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="hero-label">Patrimonio neto actual</span>
+        <div class="range-pills">
+          <button class="range-pill" onclick="setHeroRange(7, this)">1S</button>
+          <button class="range-pill active" onclick="setHeroRange(30, this)">1M</button>
+          <button class="range-pill" onclick="setHeroRange(180, this)">6M</button>
+          <button class="range-pill" onclick="setHeroRange(365, this)">1A</button>
+        </div>
+      </div>
+      <div class="hero-amount" id="heroPatrimonio">$0.00</div>
+      <div class="hero-delta" id="heroDelta">▲ +$0.00 flujo neto mensual</div>
+      <svg class="hero-chart" id="heroSparkline" viewBox="0 0 320 76" preserveAspectRatio="none"></svg>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <button class="action-btn ingreso" onclick="openTxModal('ingreso')">
+        <div class="action-icon">+</div>
+        <span>Ingreso</span>
+      </button>
+      <button class="action-btn gasto" onclick="openTxModal('gasto')">
+        <div class="action-icon">−</div>
+        <span>Gasto</span>
+      </button>
+      <button class="action-btn transf" onclick="openTxModal('transferencia')">
+        <div class="action-icon">⇄</div>
+        <span>Transferencia</span>
+      </button>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">Movimientos recientes</span>
+    </div>
+    <div class="card-list" id="recentTxList"></div>
+  </section>
+
+  <!-- ==================== 2. PROYECCIÓN ==================== -->
+  <section id="view-proyeccion" class="view">
+    <div class="timeline-controls">
+      <span style="font-size:13px; font-weight:600;">Horizonte de proyección</span>
+      <select id="projHorizon" onchange="renderTimeline()">
+        <option value="3">3 meses</option>
+        <option value="6">6 meses</option>
+        <option value="12" selected>1 año</option>
+        <option value="36">3 años</option>
+        <option value="60">5 años</option>
+      </select>
+    </div>
+
+    <div class="timeline-wrapper" id="timelineContainer"></div>
+
+    <div class="summary-strip">
+      <div>
+        <div class="strip-val" id="statGrowth">+0.0%</div>
+        <div class="strip-lbl">Crecimiento est.</div>
+      </div>
+      <div>
+        <div class="strip-val" id="statFinal">$0</div>
+        <div class="strip-lbl">Patrimonio final</div>
+      </div>
+      <div>
+        <div class="strip-val" id="statInterest">+$0</div>
+        <div class="strip-lbl">Rendimiento inv.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CUENTAS ==================== -->
+  <section id="view-cuentas" class="view">
+    <div class="section-header">
+      <span class="section-title">Instituciones y Productos</span>
+      <button class="btn-small" onclick="openAccountModal()">+ Agregar producto</button>
+    </div>
+    <div id="accountsContainer"></div>
+  </section>
+
+  <!-- ==================== 4. RECURRENTES ==================== -->
+  <section id="view-recurrentes" class="view">
+    <div class="section-header">
+      <span class="section-title">Flujos Programados</span>
+      <button class="btn-small" onclick="openRecurrentModal()">+ Nuevo recurrente</button>
+    </div>
+
+    <div class="seg-tabs">
+      <button class="seg-tab active" onclick="setRecFilter('todos', this)">Todos</button>
+      <button class="seg-tab" onclick="setRecFilter('mensual', this)">Mensual</button>
+      <button class="seg-tab" onclick="setRecFilter('diario_anual', this)">Diario / Anual</button>
+    </div>
+
+    <div class="card-list" id="recurrentList"></div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('inicio', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('proyeccion', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/></svg>
+    <span>Proyección</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('cuentas', this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span>Cuentas</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('recurrentes', this)">
+    <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span>Recurrentes</span>
+  </button>
+</nav>
+
+<!-- ==================== MODALES ==================== -->
+
+<!-- Modal: Nuevo Movimiento -->
+<div class="modal-backdrop" id="modalTx">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title" id="txModalTitle">Registrar movimiento</span>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <form onsubmit="saveTransaction(event)">
+      <input type="hidden" id="txType" value="gasto" />
+      <div class="form-group">
+        <label>Monto (MXN)</label>
+        <input type="number" step="0.01" required class="form-control" id="txAmount" placeholder="0.00" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoría</label>
+          <select class="form-control" id="txCategory">
+            <option value="Alimentación">🍔 Alimentación</option>
+            <option value="Transporte">⛽ Transporte</option>
+            <option value="Servicios">💡 Servicios</option>
+            <option value="Salud y Deporte">🏋️ Salud y Deporte</option>
+            <option value="Sueldo / Honorarios">💼 Sueldo / Honorarios</option>
+            <option value="Beca">🎓 Beca</option>
+            <option value="Inversión">📈 Inversión</option>
+            <option value="Pago Crédito">💳 Pago Crédito</option>
+            <option value="Otros">📦 Otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" required class="form-control" id="txDate" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label id="txAccountLabel">Cuenta origen / destino</label>
+        <select class="form-control" id="txAccount"></select>
+      </div>
+      <div class="form-group" id="txDestAccountGroup" style="display:none;">
+        <label>Cuenta destino</label>
+        <select class="form-control" id="txDestAccount"></select>
+      </div>
+      <div class="form-group">
+        <label>Concepto o nota</label>
+        <input type="text" class="form-control" id="txNote" placeholder="Ej. Supermercado, café, etc." />
+      </div>
+      <button type="submit" class="btn-primary">Guardar movimiento</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Nueva Cuenta / Producto -->
+<div class="modal-backdrop" id="modalAccount">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Agregar producto financiero</span>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <form onsubmit="saveAccount(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Institución</label>
+          <input type="text" required class="form-control" id="accInst" placeholder="Ej. BBVA, Nu, CETES" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de producto</label>
+          <select class="form-control" id="accType" onchange="toggleAccountFields()">
+            <option value="debito">Cuenta de Débito / Efectivo</option>
+            <option value="inversion">Inversión Renta Fija</option>
+            <option value="credito">Crédito / Tarjeta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nombre del producto</label>
+        <input type="text" required class="form-control" id="accName" placeholder="Ej. Cuenta Libretón, Cajita 12%, Crédito Auto" />
+      </div>
+      <div class="form-group">
+        <label id="accBalanceLabel">Saldo actual (MXN)</label>
+        <input type="number" step="0.01" required class="form-control" id="accBalance" placeholder="0.00" />
+      </div>
+
+      <!-- Campos para Inversión Renta Fija -->
+      <div id="invFields" style="display:none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Modalidad rendimiento</label>
+            <select class="form-control" id="invMode">
+              <option value="tasa">Tasa anual (%)</option>
+              <option value="monto">Monto fijo mensual ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Valor (Tasa % o Monto $)</label>
+            <input type="number" step="0.01" class="form-control" id="invValue" placeholder="Ej. 11.5" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fecha de vencimiento</label>
+          <input type="date" class="form-control" id="invMaturity" />
+        </div>
+      </div>
+
+      <!-- Campos para Crédito (Capital e Interés separados) -->
+      <div id="credFields" style="display:none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Abono periódico a capital ($)</label>
+            <input type="number" step="0.01" class="form-control" id="credCapital" placeholder="Ej. 2500.00" />
+          </div>
+          <div class="form-group">
+            <label>Pago periódico de interés ($)</label>
+            <input type="number" step="0.01" class="form-control" id="credInterest" placeholder="Ej. 450.00" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Día de corte / pago mensual</label>
+            <input type="number" min="1" max="31" class="form-control" id="credPayDay" placeholder="Ej. 15" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de vencimiento</label>
+            <input type="date" class="form-control" id="credMaturity" />
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Guardar producto</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Nuevo Recurrente -->
+<div class="modal-backdrop" id="modalRecurrent">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Programar flujo recurrente</span>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <form onsubmit="saveRecurrent(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo de flujo</label>
+          <select class="form-control" id="recType">
+            <option value="ingreso">Ingreso recurrente</option>
+            <option value="gasto">Gasto recurrente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monto (MXN)</label>
+          <input type="number" step="0.01" required class="form-control" id="recAmount" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Concepto</label>
+        <input type="text" required class="form-control" id="recName" placeholder="Ej. Sueldo quincenal, Beca SECIHTI, Seguro Auto" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Frecuencia</label>
+          <select class="form-control" id="recFreq" onchange="toggleRecurrenceRule()">
+            <option value="mensual">Mensual (día del mes)</option>
+            <option value="diario">Diario</option>
+            <option value="anual">Anual (fecha específica)</option>
+          </select>
+        </div>
+        <div class="form-group" id="recDayGroup">
+          <label>Día del mes (1 - 31)</label>
+          <input type="number" min="1" max="31" class="form-control" id="recDay" value="15" />
+        </div>
+        <div class="form-group" id="recDateGroup" style="display:none;">
+          <label>Fecha específica</label>
+          <input type="date" class="form-control" id="recSpecificDate" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Guardar recurrente</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Configuración Google Drive -->
+<div class="modal-backdrop" id="modalDrive">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Sincronización Google Drive</span>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+      Tus datos siempre se guardan localmente en tu teléfono para funcionar sin internet. Configura tu <strong>Client ID de Google OAuth</strong> para respaldar y sincronizar automáticamente un archivo JSON en tu Google Drive.
+    </p>
+    <div class="form-group">
+      <label>Google OAuth Client ID</label>
+      <input type="text" class="form-control" id="googleClientIdInput" placeholder="123456789-abc.apps.googleusercontent.com" />
+    </div>
+    <button class="btn-primary" onclick="connectGoogleDrive()">Conectar y sincronizar con Drive</button>
+    <button class="btn-outline" onclick="exportBackupJSON()">Descargar respaldo manual (.json)</button>
+  </div>
+</div>
+
+<script>
+  /* ==================== ESTADO Y ALMACENAMIENTO OFFLINE ==================== */
+  const STORAGE_KEY = 'nelson_patrimonio_v1';
+  let appData = {
+    accounts: [
+      { id: 'acc_1', institution: 'BBVA', name: 'Cuenta Débito', type: 'debito', balance: 45000 },
+      { id: 'acc_2', institution: 'CETES / Nu', name: 'Renta Fija 11.5%', type: 'inversion', balance: 155000, invMode: 'tasa', invValue: 11.5, maturity: '2027-06-01' }
+    ],
+    transactions: [
+      { id: 'tx_1', type: 'ingreso', amount: 18500, category: 'Sueldo / Honorarios', date: offsetDateStr(-15), accountId: 'acc_1', note: 'Nómina quincenal' },
+      { id: 'tx_2', type: 'gasto', amount: 3200, category: 'Alimentación', date: offsetDateStr(-6), accountId: 'acc_1', note: 'Despensa semanal' }
+    ],
+    recurrents: [
+      { id: 'rec_1', type: 'ingreso', name: 'Sueldo / Ingreso base', amount: 18500, freq: 'mensual', day: 15 },
+      { id: 'rec_2', type: 'ingreso', name: 'Beca Posgrado', amount: 14000, freq: 'mensual', day: 5 },
+      { id: 'rec_3', type: 'gasto', name: 'Gastos fijos y servicios', amount: 6500, freq: 'mensual', day: 1 }
+    ],
+    googleClientId: '',
+    driveFileId: null,
+    lastUpdated: new Date().toISOString()
+  };
+
+  let recFilter = 'todos';
+  let heroRangeDays = 30;
+  let accessToken = null;
+  let tokenClient = null;
+
+  function offsetDateStr(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+  }
+
+  function loadLocalData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        appData = { ...appData, ...JSON.parse(saved) };
+      } catch (e) { console.error(e); }
+    }
+    document.getElementById('googleClientIdInput').value = appData.googleClientId || '';
+  }
+
+  function persistData() {
+    appData.lastUpdated = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    renderAll();
+    if (navigator.onLine && accessToken) {
+      syncToGoogleDrive();
+    } else {
+      updateSyncBadge(navigator.onLine ? 'local' : 'offline');
+    }
+  }
+
+  /* ==================== CÁLCULOS FINANCIEROS ==================== */
+  function formatMXN(val) {
+    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(val);
+  }
+
+  function getNetWorth() {
+    let assets = 0;
+    let debts = 0;
+    appData.accounts.forEach(acc => {
+      if (acc.type === 'credito') debts += Number(acc.balance || 0);
+      else assets += Number(acc.balance || 0);
+    });
+    return { assets, debts, net: assets - debts };
+  }
+
+  function getMonthlyRecurringNet() {
+    let monthlyIn = 0;
+    let monthlyOut = 0;
+    appData.recurrents.forEach(r => {
+      let mAmt = Number(r.amount);
+      if (r.freq === 'diario') mAmt *= 30;
+      if (r.freq === 'anual') mAmt /= 12;
+      if (r.type === 'ingreso') monthlyIn += mAmt;
+      else monthlyOut += mAmt;
+    });
+    return { monthlyIn, monthlyOut, net: monthlyIn - monthlyOut };
+  }
+
+  /* ==================== RENDERIZADO DE VISTAS ==================== */
+  function renderAll() {
+    renderInicio();
+    renderTimeline();
+    renderAccounts();
+    renderRecurrents();
+  }
+
+  function renderInicio() {
+    const { net } = getNetWorth();
+    const { net: monthlyFlow } = getMonthlyRecurringNet();
+
+    document.getElementById('heroPatrimonio').textContent = formatMXN(net);
+    const deltaSign = monthlyFlow >= 0 ? '▲ +' : '▼ ';
+    document.getElementById('heroDelta').textContent = `${deltaSign}${formatMXN(monthlyFlow)} flujo recurrente/mes`;
+
+    // Sparkline SVG
+    const svg = document.getElementById('heroSparkline');
+    const pts = [];
+    const steps = 12;
+    const stepGrowth = (monthlyFlow / 30) * (heroRangeDays / steps);
+    for (let i = 0; i <= steps; i++) {
+      const val = net - (steps - i) * stepGrowth + (Math.sin(i * 1.4) * (Math.abs(net) * 0.012));
+      pts.push(val);
+    }
+    const minV = Math.min(...pts);
+    const maxV = Math.max(...pts) || 1;
+    const span = (maxV - minV) || 1;
+
+    const coords = pts.map((v, idx) => {
+      const x = (idx / steps) * 320;
+      const y = 66 - ((v - minV) / span) * 52;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6EE799" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#6EE799" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <polygon points="0,76 ${coords.join(' ')} 320,76" fill="url(#sparkGrad)"/>
+      <polyline fill="none" stroke="#6EE799" stroke-width="2.5" stroke-linecap="round" points="${coords.join(' ')}"/>
+      <circle cx="320" cy="${coords[coords.length - 1].split(',')[1]}" r="4" fill="#6EE799"/>
+    `;
+
+    // Lista de movimientos recientes
+    const list = document.getElementById('recentTxList');
+    const sorted = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    if (!sorted.length) {
+      list.innerHTML = `<div class="list-item"><span class="item-sub">Sin movimientos registrados aún.</span></div>`;
+      return;
+    }
+    list.innerHTML = sorted.map(tx => {
+      const acc = appData.accounts.find(a => a.id === tx.accountId);
+      const isPos = tx.type === 'ingreso';
+      const prefix = tx.type === 'ingreso' ? '+' : (tx.type === 'gasto' ? '−' : '⇄');
+      const cls = tx.type === 'ingreso' ? 'amt-pos' : (tx.type === 'gasto' ? 'amt-neg' : '');
+      return `
+        <div class="list-item">
+          <div class="item-left">
+            <div class="cat-badge">${tx.category.split(' ')[0]}</div>
+            <div>
+              <div class="item-title">${tx.note || tx.category}</div>
+              <div class="item-sub">${tx.date} · ${acc ? acc.institution : 'Cuenta'}</div>
+            </div>
+          </div>
+          <div class="item-amount ${cls}">${prefix}${formatMXN(tx.amount)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ==================== LÍNEA DE TIEMPO UNIFICADA (HISTORIAL + PROYECCIÓN) ==================== */
+  function renderTimeline() {
+    const monthsAhead = parseInt(document.getElementById('projHorizon').value, 10);
+    const { net: currentNet } = getNetWorth();
+    const container = document.getElementById('timelineContainer');
+
+    // 1. Eventos históricos recientes (reconstruyendo patrimonio hacia atrás)
+    const pastTxs = [...appData.transactions]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 4);
+
+    let runningPast = currentNet;
+    const pastNodes = [];
+    pastTxs.forEach(tx => {
+      pastNodes.unshift({
+        date: formatShortDate(tx.date),
+        label: tx.note || tx.category,
+        sub: tx.type === 'ingreso' ? `+${formatMXN(tx.amount)}` : `−${formatMXN(tx.amount)}`,
+        balance: runningPast,
+        kind: 'past'
+      });
+      if (tx.type === 'ingreso') runningPast -= Number(tx.amount);
+      if (tx.type === 'gasto') runningPast += Number(tx.amount);
+    });
+
+    // 2. Nodo HOY
+    const todayNode = {
+      date: 'Hoy',
+      label: 'Patrimonio actual',
+      sub: 'Punto de partida',
+      balance: currentNet,
+      kind: 'today'
+    };
+
+    // 3. Simulación mes a mes hacia el futuro (Interés compuesto + Recurrentes + Créditos)
+    let simInvestments = appData.accounts
+      .filter(a => a.type === 'inversion')
+      .map(a => ({ ...a, simBal: Number(a.balance) }));
+
+    let simDebts = appData.accounts
+      .filter(a => a.type === 'credito')
+      .map(a => ({ ...a, simBal: Number(a.balance) }));
+
+    let simLiquid = appData.accounts
+      .filter(a => a.type === 'debito')
+      .reduce((s, a) => s + Number(a.balance), 0);
+
+    let totalInterestEarned = 0;
+    const futureNodes = [];
+    const now = new Date();
+
+    for (let m = 1; m <= monthsAhead; m++) {
+      const targetDate = new Date(now.getFullYear(), now.getMonth() + m, 15);
+      const dateStr = targetDate.toISOString().split('T')[0];
+
+      // Flujos recurrentes aplicables en este mes
+      let monthRecNet = 0;
+      appData.recurrents.forEach(r => {
+        const amt = Number(r.amount);
+        if (r.freq === 'mensual') {
+          monthRecNet += (r.type === 'ingreso' ? amt : -amt);
+        } else if (r.freq === 'diario') {
+          monthRecNet += (r.type === 'ingreso' ? amt * 30 : -amt * 30);
+        } else if (r.freq === 'anual' && r.specificDate) {
+          const spMonth = parseInt(r.specificDate.split('-')[1], 10) - 1;
+          if (spMonth === targetDate.getMonth()) {
+            monthRecNet += (r.type === 'ingreso' ? amt : -amt);
+          }
+        }
+      });
+      simLiquid += monthRecNet;
+
+      // Interés compuesto en inversiones de renta fija (vigentes)
+      let monthYield = 0;
+      simInvestments.forEach(inv => {
+        if (inv.maturity && dateStr > inv.maturity) return;
+        if (inv.invMode === 'tasa') {
+          const monthlyRate = (Number(inv.invValue || 0) / 100) / 12;
+          const gain = inv.simBal * monthlyRate;
+          inv.simBal += gain; // Capitalización compuesta
+          monthYield += gain;
+        } else {
+          const gain = Number(inv.invValue || 0);
+          inv.simBal += gain;
+          monthYield += gain;
+        }
+      });
+      totalInterestEarned += monthYield;
+
+      // Créditos: separar pago a capital (reduce deuda y liquidez) e interés (costo financiero)
+      simDebts.forEach(cred => {
+        if (cred.simBal <= 0) return;
+        if (cred.maturity && dateStr > cred.maturity) return;
+        const capPay = Math.min(cred.simBal, Number(cred.credCapital || 0));
+        const intPay = Number(cred.credInterest || 0);
+        cred.simBal -= capPay;
+        simLiquid -= (capPay + intPay);
+      });
+
+      const invTotal = simInvestments.reduce((s, i) => s + i.simBal, 0);
+      const debtTotal = simDebts.reduce((s, d) => s + d.simBal, 0);
+      const projectedNet = simLiquid + invTotal - debtTotal;
+
+      // Mostrar puntos clave en la línea (cada mes si <=12m, o cada 3/6 meses si es mayor)
+      const stepFilter = monthsAhead <= 12 ? 1 : (monthsAhead <= 36 ? 3 : 6);
+      if (m % stepFilter === 0 || m === monthsAhead) {
+        futureNodes.push({
+          date: formatShortDate(dateStr),
+          label: `Mes +${m}`,
+          sub: `Rend: +${formatMXN(monthYield)}`,
+          balance: projectedNet,
+          kind: 'future'
+        });
+      }
+    }
+
+    const allNodes = [...pastNodes, todayNode, ...futureNodes];
+    container.innerHTML = allNodes.map(n => `
+      <div class="timeline-row ${n.kind}">
+        <div class="tl-date">${n.date}</div>
+        <div class="tl-axis"><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div>
+            <div class="tl-event-name">${n.label}</div>
+            <div class="tl-event-type">${n.sub}</div>
+          </div>
+          <div class="tl-balance">${formatMXN(n.balance)}</div>
+        </div>
+      </div>
+    `).join('');
+
+    const finalBal = futureNodes.length ? futureNodes[futureNodes.length - 1].balance : currentNet;
+    const growthPct = currentNet > 0 ? (((finalBal - currentNet) / currentNet) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('statGrowth').textContent = `${growthPct >= 0 ? '+' : ''}${growthPct}%`;
+    document.getElementById('statFinal').textContent = formatMXN(finalBal);
+    document.getElementById('statInterest').textContent = `+${formatMXN(totalInterestEarned)}`;
+  }
+
+  function formatShortDate(iso) {
+    const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const [y, m, d] = iso.split('-');
+    return `${d} ${months[parseInt(m, 10) - 1]} ${y.slice(2)}`;
+  }
+
+  /* ==================== RENDER CUENTAS POR INSTITUCIÓN ==================== */
+  function renderAccounts() {
+    const container = document.getElementById('accountsContainer');
+    const grouped = {};
+    appData.accounts.forEach(acc => {
+      if (!grouped[acc.institution]) grouped[acc.institution] = [];
+      grouped[acc.institution].push(acc);
+    });
+
+    const instNames = Object.keys(grouped);
+    if (!instNames.length) {
+      container.innerHTML = `<div class="inst-card"><span class="item-sub">Agrega tu primera cuenta bancaria, inversión o crédito.</span></div>`;
+      return;
+    }
+
+    container.innerHTML = instNames.map(inst => {
+      const productsHTML = grouped[inst].map(p => {
+        let details = '';
+        let tagClass = 'tag-debito';
+        let tagText = 'Débito';
+
+        if (p.type === 'inversion') {
+          tagClass = 'tag-inversion';
+          tagText = 'Renta Fija';
+          const rateTxt = p.invMode === 'tasa' ? `${p.invValue}% anual` : `${formatMXN(p.invValue)}/mes`;
+          details = `Rendimiento: ${rateTxt}${p.maturity ? ' · Vence: ' + p.maturity : ''}`;
+        } else if (p.type === 'credito') {
+          tagClass = 'tag-credito';
+          tagText = 'Crédito';
+          details = `Capital: ${formatMXN(p.credCapital || 0)}/mes · Interés: ${formatMXN(p.credInterest || 0)}/mes`;
+        }
+
+        return `
+          <div class="product-row">
+            <div>
+              <div class="item-title">${p.name}</div>
+              <span class="tag-pill ${tagClass}">${tagText}</span>
+              ${details ? `<div class="item-sub" style="margin-top:4px;">${details}</div>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <div class="item-amount ${p.type === 'credito' ? 'amt-neg' : ''}">
+                ${p.type === 'credito' ? '−' : ''}${formatMXN(p.balance)}
+              </div>
+              <button class="delete-link" onclick="deleteAccount('${p.id}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="inst-card">
+          <div class="inst-header">
+            <span class="inst-name">${inst}</span>
+            <span class="item-sub">${grouped[inst].length} producto(s)</span>
+          </div>
+          ${productsHTML}
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ==================== RENDER RECURRENTES ==================== */
+  function renderRecurrents() {
+    const list = document.getElementById('recurrentList');
+    const filtered = appData.recurrents.filter(r => {
+      if (recFilter === 'todos') return true;
+      if (recFilter === 'mensual') return r.freq === 'mensual';
+      return r.freq === 'diario' || r.freq === 'anual';
+    });
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="list-item"><span class="item-sub">No hay flujos recurrentes en esta categoría.</span></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(r => {
+      let scheduleTxt = 'Todos los días';
+      if (r.freq === 'mensual') scheduleTxt = `Día ${r.day} de cada mes`;
+      if (r.freq === 'anual') scheduleTxt = `Anual (${r.specificDate || 'Fecha fija'})`;
+
+      const isInc = r.type === 'ingreso';
+      return `
+        <div class="list-item">
+          <div>
+            <div class="item-title">${r.name}</div>
+            <div class="item-sub">${r.freq.toUpperCase()} · ${scheduleTxt}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="item-amount ${isInc ? 'amt-pos' : 'amt-neg'}">
+              ${isInc ? '+' : '−'}${formatMXN(r.amount)}
+            </div>
+            <button class="delete-link" onclick="deleteRecurrent('${r.id}')">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ==================== INTERACCIONES Y MODALES ==================== */
+  function switchTab(tab, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${tab}`).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function setHeroRange(days, btn) {
+    heroRangeDays = days;
+    document.querySelectorAll('.range-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderInicio();
+  }
+
+  function setRecFilter(filter, btn) {
+    recFilter = filter;
+    document.querySelectorAll('.seg-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderRecurrents();
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+  }
+
+  function openTxModal(type) {
+    document.getElementById('txType').value = type;
+    const titles = { ingreso: 'Registrar Ingreso', gasto: 'Registrar Gasto', transferencia: 'Registrar Transferencia' };
+    document.getElementById('txModalTitle').textContent = titles[type];
+    document.getElementById('txDate').value = offsetDateStr(0);
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txNote').value = '';
+
+    const options = appData.accounts.map(a => `<option value="${a.id}">${a.institution} - ${a.name}</option>`).join('');
+    document.getElementById('txAccount').innerHTML = options;
+    document.getElementById('txDestAccount').innerHTML = options;
+
+    document.getElementById('txDestAccountGroup').style.display = type === 'transferencia' ? 'block' : 'none';
+    document.getElementById('txAccountLabel').textContent = type === 'transferencia' ? 'Cuenta origen' : 'Cuenta';
+    document.getElementById('modalTx').classList.add('open');
+  }
+
+  function saveTransaction(e) {
+    e.preventDefault();
+    const type = document.getElementById('txType').value;
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    const category = document.getElementById('txCategory').value;
+    const date = document.getElementById('txDate').value;
+    const accountId = document.getElementById('txAccount').value;
+    const destAccountId = document.getElementById('txDestAccount').value;
+    const note = document.getElementById('txNote').value;
+
+    const acc = appData.accounts.find(a => a.id === accountId);
+    if (acc) {
+      if (type === 'ingreso') {
+        acc.balance = acc.type === 'credito' ? acc.balance - amount : acc.balance + amount;
+      } else if (type === 'gasto') {
+        acc.balance = acc.type === 'credito' ? acc.balance + amount : acc.balance - amount;
+      } else if (type === 'transferencia') {
+        const dest = appData.accounts.find(a => a.id === destAccountId);
+        acc.balance -= amount;
+        if (dest) dest.balance = dest.type === 'credito' ? dest.balance - amount : dest.balance + amount;
+      }
+    }
+
+    appData.transactions.push({
+      id: 'tx_' + Date.now(),
+      type, amount, category, date, accountId, note
+    });
+
+    closeModals();
+    persistData();
+  }
+
+  function openAccountModal() {
+    document.getElementById('accInst').value = '';
+    document.getElementById('accName').value = '';
+    document.getElementById('accBalance').value = '';
+    document.getElementById('accType').value = 'debito';
+    toggleAccountFields();
+    document.getElementById('modalAccount').classList.add('open');
+  }
+
+  function toggleAccountFields() {
+    const t = document.getElementById('accType').value;
+    document.getElementById('invFields').style.display = t === 'inversion' ? 'block' : 'none';
+    document.getElementById('credFields').style.display = t === 'credito' ? 'block' : 'none';
+    document.getElementById('accBalanceLabel').textContent = t === 'credito' ? 'Deuda actual / Saldo insoluto (MXN)' : 'Saldo actual (MXN)';
+  }
+
+  function saveAccount(e) {
+    e.preventDefault();
+    const type = document.getElementById('accType').value;
+    const newAcc = {
+      id: 'acc_' + Date.now(),
+      institution: document.getElementById('accInst').value.trim(),
+      name: document.getElementById('accName').value.trim(),
+      type,
+      balance: parseFloat(document.getElementById('accBalance').value) || 0
+    };
+
+    if (type === 'inversion') {
+      newAcc.invMode = document.getElementById('invMode').value;
+      newAcc.invValue = parseFloat(document.getElementById('invValue').value) || 0;
+      newAcc.maturity = document.getElementById('invMaturity').value;
+    } else if (type === 'credito') {
+      newAcc.credCapital = parseFloat(document.getElementById('credCapital').value) || 0;
+      newAcc.credInterest = parseFloat(document.getElementById('credInterest').value) || 0;
+      newAcc.credPayDay = parseInt(document.getElementById('credPayDay').value, 10) || 15;
+      newAcc.maturity = document.getElementById('credMaturity').value;
+    }
+
+    appData.accounts.push(newAcc);
+    closeModals();
+    persistData();
+  }
+
+  function deleteAccount(id) {
+    appData.accounts = appData.accounts.filter(a => a.id !== id);
+    persistData();
+  }
+
+  function openRecurrentModal() {
+    document.getElementById('recName').value = '';
+    document.getElementById('recAmount').value = '';
+    document.getElementById('recFreq').value = 'mensual';
+    toggleRecurrenceRule();
+    document.getElementById('modalRecurrent').classList.add('open');
+  }
+
+  function toggleRecurrenceRule() {
+    const f = document.getElementById('recFreq').value;
+    document.getElementById('recDayGroup').style.display = f === 'mensual' ? 'block' : 'none';
+    document.getElementById('recDateGroup').style.display = f === 'anual' ? 'block' : 'none';
+  }
+
+  function saveRecurrent(e) {
+    e.preventDefault();
+    appData.recurrents.push({
+      id: 'rec_' + Date.now(),
+      type: document.getElementById('recType').value,
+      name: document.getElementById('recName').value.trim(),
+      amount: parseFloat(document.getElementById('recAmount').value) || 0,
+      freq: document.getElementById('recFreq').value,
+      day: parseInt(document.getElementById('recDay').value, 10) || 1,
+      specificDate: document.getElementById('recSpecificDate').value
+    });
+    closeModals();
+    persistData();
+  }
+
+  function deleteRecurrent(id) {
+    appData.recurrents = appData.recurrents.filter(r => r.id !== id);
+    persistData();
+  }
+
+  /* ==================== SINCRONIZACIÓN CON GOOGLE DRIVE ==================== */
+  function openDriveModal() {
+    document.getElementById('modalDrive').classList.add('open');
+  }
+
+  function updateSyncBadge(status) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    dot.className = 'sync-dot';
+    if (status === 'synced') {
+      dot.classList.add('online');
+      txt.textContent = 'Drive Sincronizado';
+    } else if (status === 'syncing') {
+      dot.classList.add('syncing');
+      txt.textContent = 'Sincronizando...';
+    } else if (status === 'offline') {
+      txt.textContent = 'Sin conexión (Guardado local)';
+    } else {
+      txt.textContent = 'Local (Conectar Drive)';
+    }
+  }
+
+  function connectGoogleDrive() {
+    const clientId = document.getElementById('googleClientIdInput').value.trim();
+    if (!clientId) {
+      alert('Ingresa tu Client ID de Google Cloud para conectar.');
+      return;
+    }
+    appData.googleClientId = clientId;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+    if (typeof google === 'undefined' || !google.accounts) {
+      alert('La librería de Google aún está cargando o no hay internet.');
+      return;
+    }
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.appdata',
+      callback: async (resp) => {
+        if (resp.error) return;
+        accessToken = resp.access_token;
+        closeModals();
+        await pullOrPushDrive();
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: '' });
+  }
+
+  async function pullOrPushDrive() {
+    updateSyncBadge('syncing');
+    try {
+      const searchRes = await fetch(
+        "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='patrimonio_nelson.json'&fields=files(id,modifiedTime)",
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      const searchJson = await searchRes.json();
+
+      if (searchJson.files && searchJson.files.length > 0) {
+        const file = searchJson.files[0];
+        appData.driveFileId = file.id;
+        const fileRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const remoteData = await fileRes.json();
+
+        if (new Date(remoteData.lastUpdated) > new Date(appData.lastUpdated)) {
+          appData = { ...appData, ...remoteData, driveFileId: file.id };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          renderAll();
+          updateSyncBadge('synced');
+          return;
+        }
+      }
+      await syncToGoogleDrive();
+    } catch (err) {
+      console.error('Drive error:', err);
+      updateSyncBadge('local');
+    }
+  }
+
+  async function syncToGoogleDrive() {
+    if (!accessToken) return;
+    updateSyncBadge('syncing');
+    const metadata = {
+      name: 'patrimonio_nelson.json',
+      mimeType: 'application/json',
+      ...(appData.driveFileId ? {} : { parents: ['appDataFolder'] })
+    };
+
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', new Blob([JSON.stringify(appData)], { type: 'application/json' }));
+
+    const url = appData.driveFileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${appData.driveFileId}?uploadType=multipart`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+    const method = appData.driveFileId ? 'PATCH' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: form
+      });
+      const data = await res.json();
+      if (data.id) appData.driveFileId = data.id;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      updateSyncBadge('synced');
+    } catch (e) {
+      updateSyncBadge('offline');
+    }
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `patrimonio_backup_${offsetDateStr(0)}.json`;
+    a.click();
+  }
+
+  window.addEventListener('online', () => {
+    if (accessToken) syncToGoogleDrive();
+    else updateSyncBadge('local');
+  });
+  window.addEventListener('offline', () => updateSyncBadge('offline'));
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(console.error);
+  }
+
+  loadLocalData();
+  renderAll();
+  updateSyncBadge(navigator.onLine ? 'local' : 'offline');
+</script>
+</body>
+</html>
