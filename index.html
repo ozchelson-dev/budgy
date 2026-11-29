@@ -64,7 +64,6 @@
     .logo-mark {
       width: 38px;
       height: 22px;
-      position: relative;
     }
 
     .sync-badge {
@@ -298,7 +297,7 @@
     .amt-pos { color: var(--accent-green); }
     .amt-neg { color: var(--accent-red); }
 
-    /* Vertical Timeline (Proyección Unificada) */
+    /* Vertical Timeline con Gráfico Curvo (Proyección Unificada) */
     .timeline-controls {
       display: flex;
       justify-content: space-between;
@@ -324,56 +323,99 @@
       background: var(--surface-white);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 20px 16px;
+      padding: 16px 14px;
       position: relative;
       margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .timeline-chart-overlay {
+      position: absolute;
+      top: 16px;
+      left: 84px;
+      width: calc(100% - 196px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .timeline-rows {
+      position: relative;
+      z-index: 2;
     }
 
     .timeline-row {
       display: grid;
-      grid-template-columns: 74px 28px 1fr;
+      grid-template-columns: 70px 1fr 98px;
       align-items: center;
-      min-height: 54px;
+      height: 58px;
       position: relative;
     }
 
     .tl-date {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .tl-axis {
+    .tl-track {
       position: relative;
       height: 100%;
       display: flex;
       align-items: center;
-      justify-content: center;
     }
 
-    .tl-axis::before {
+    /* Eje base vertical */
+    .tl-track::before {
       content: "";
       position: absolute;
+      left: 8px;
       top: 0;
       bottom: 0;
-      width: 2px;
+      width: 1.5px;
       background: var(--border-subtle);
     }
 
-    .tl-dot {
-      width: 10px;
-      height: 10px;
+    /* Línea conectora horizontal */
+    .tl-track::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 6px;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .tl-base-dot {
+      position: absolute;
+      left: 5px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #8E8D88;
       z-index: 2;
-      border: 2px solid var(--surface-white);
+    }
+
+    .tl-label-pill {
+      position: relative;
+      z-index: 3;
+      margin-left: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(4px);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .timeline-row.today {
       background: var(--accent-green-light);
       border-radius: 12px;
-      margin: 4px -8px;
-      padding: 0 8px;
+      margin: 2px -6px;
+      padding: 0 6px;
     }
 
     .timeline-row.today .tl-date {
@@ -381,37 +423,27 @@
       font-weight: 700;
     }
 
-    .timeline-row.today .tl-dot {
-      width: 14px;
-      height: 14px;
+    .timeline-row.today .tl-base-dot {
       background: var(--accent-green);
+      width: 9px;
+      height: 9px;
+      left: 4px;
     }
 
-    .timeline-row.future .tl-dot {
-      background: #3B82F6;
-    }
-
-    .tl-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-left: 8px;
-    }
-
-    .tl-event-name {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .tl-event-type {
-      font-size: 11px;
-      color: var(--text-secondary);
+    .timeline-row.today .tl-label-pill {
+      background: transparent;
+      color: var(--accent-green);
+      font-weight: 700;
     }
 
     .tl-balance {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: right;
+    }
+
+    .timeline-row.today .tl-balance {
+      color: var(--accent-green);
     }
 
     .summary-strip {
@@ -426,7 +458,7 @@
     }
 
     .strip-val {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--accent-green);
     }
@@ -637,6 +669,19 @@
       cursor: pointer;
     }
 
+    .btn-danger-outline {
+      width: 100%;
+      background: var(--accent-red-light);
+      color: var(--accent-red);
+      border: 1px solid rgba(200, 75, 49, 0.25);
+      padding: 11px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+      cursor: pointer;
+    }
+
     .delete-link {
       color: var(--accent-red);
       font-size: 11px;
@@ -660,7 +705,7 @@
     </div>
     <button class="sync-badge" onclick="openDriveModal()" id="syncBadge">
       <span class="sync-dot" id="syncDot"></span>
-      <span id="syncText">Local (Offline)</span>
+      <span id="syncText">Local (Conectar Drive)</span>
     </button>
   </header>
 
@@ -721,7 +766,10 @@
       </select>
     </div>
 
-    <div class="timeline-wrapper" id="timelineContainer"></div>
+    <div class="timeline-wrapper">
+      <svg class="timeline-chart-overlay" id="timelineChartSvg"></svg>
+      <div class="timeline-rows" id="timelineContainer"></div>
+    </div>
 
     <div class="summary-strip">
       <div>
@@ -941,7 +989,7 @@
       </div>
       <div class="form-group">
         <label>Concepto</label>
-        <input type="text" required class="form-control" id="recName" placeholder="Ej. Sueldo quincenal, Beca SECIHTI, Seguro Auto" />
+        <input type="text" required class="form-control" id="recName" placeholder="Ej. Sueldo quincenal, Beca, Seguro Auto" />
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -970,43 +1018,39 @@
 <div class="modal-backdrop" id="modalDrive">
   <div class="modal-sheet">
     <div class="modal-header">
-      <span class="modal-title">Sincronización Google Drive</span>
+      <span class="modal-title">Sincronización y Datos</span>
       <button class="close-btn" onclick="closeModals()">✕</button>
     </div>
     <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
-      Tus datos siempre se guardan localmente en tu teléfono para funcionar sin internet. Configura tu <strong>Client ID de Google OAuth</strong> para respaldar y sincronizar automáticamente un archivo JSON en tu Google Drive.
+      Tu <strong>Client ID</strong> se guarda de forma permanente en este dispositivo y reconecta automáticamente al abrir o recargar la página.
     </p>
     <div class="form-group">
       <label>Google OAuth Client ID</label>
       <input type="text" class="form-control" id="googleClientIdInput" placeholder="123456789-abc.apps.googleusercontent.com" />
     </div>
-    <button class="btn-primary" onclick="connectGoogleDrive()">Conectar y sincronizar con Drive</button>
+    <button class="btn-primary" onclick="connectGoogleDrive(true)">Conectar y sincronizar ahora</button>
     <button class="btn-outline" onclick="exportBackupJSON()">Descargar respaldo manual (.json)</button>
+    <button class="btn-danger-outline" onclick="resetAllData()">Borrar todos los datos locales</button>
   </div>
 </div>
 
 <script>
-  /* ==================== ESTADO Y ALMACENAMIENTO OFFLINE ==================== */
-  const STORAGE_KEY = 'nelson_patrimonio_v1';
-  let appData = {
-    accounts: [
-      { id: 'acc_1', institution: 'BBVA', name: 'Cuenta Débito', type: 'debito', balance: 45000 },
-      { id: 'acc_2', institution: 'CETES / Nu', name: 'Renta Fija 11.5%', type: 'inversion', balance: 155000, invMode: 'tasa', invValue: 11.5, maturity: '2027-06-01' }
-    ],
-    transactions: [
-      { id: 'tx_1', type: 'ingreso', amount: 18500, category: 'Sueldo / Honorarios', date: offsetDateStr(-15), accountId: 'acc_1', note: 'Nómina quincenal' },
-      { id: 'tx_2', type: 'gasto', amount: 3200, category: 'Alimentación', date: offsetDateStr(-6), accountId: 'acc_1', note: 'Despensa semanal' }
-    ],
-    recurrents: [
-      { id: 'rec_1', type: 'ingreso', name: 'Sueldo / Ingreso base', amount: 18500, freq: 'mensual', day: 15 },
-      { id: 'rec_2', type: 'ingreso', name: 'Beca Posgrado', amount: 14000, freq: 'mensual', day: 5 },
-      { id: 'rec_3', type: 'gasto', name: 'Gastos fijos y servicios', amount: 6500, freq: 'mensual', day: 1 }
-    ],
-    googleClientId: '',
-    driveFileId: null,
-    lastUpdated: new Date().toISOString()
-  };
+  /* ==================== ESTADO LIMPIO Y ALMACENAMIENTO OFFLINE ==================== */
+  const STORAGE_KEY = 'nelson_patrimonio_v2';
+  const TOKEN_CACHE_KEY = 'nelson_gdrive_token_cache';
 
+  function getEmptyState() {
+    return {
+      accounts: [],
+      transactions: [],
+      recurrents: [],
+      googleClientId: '',
+      driveFileId: null,
+      lastUpdated: new Date().toISOString()
+    };
+  }
+
+  let appData = getEmptyState();
   let recFilter = 'todos';
   let heroRangeDays = 30;
   let accessToken = null;
@@ -1019,13 +1063,34 @@
   }
 
   function loadLocalData() {
+    // Limpiar versión anterior v1 si existía con datos de ejemplo
+    if (localStorage.getItem('nelson_patrimonio_v1') && !localStorage.getItem(STORAGE_KEY)) {
+      try {
+        const old = JSON.parse(localStorage.getItem('nelson_patrimonio_v1'));
+        if (old.googleClientId) appData.googleClientId = old.googleClientId;
+      } catch (e) {}
+      localStorage.removeItem('nelson_patrimonio_v1');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
-        appData = { ...appData, ...JSON.parse(saved) };
+        appData = { ...getEmptyState(), ...JSON.parse(saved) };
       } catch (e) { console.error(e); }
     }
     document.getElementById('googleClientIdInput').value = appData.googleClientId || '';
+
+    // Recuperar token en caché si aún es válido (evita pedir login en cada F5)
+    const cachedToken = localStorage.getItem(TOKEN_CACHE_KEY);
+    if (cachedToken) {
+      try {
+        const parsed = JSON.parse(cachedToken);
+        if (parsed.token && parsed.expiresAt > Date.now() && parsed.clientId === appData.googleClientId) {
+          accessToken = parsed.token;
+        }
+      } catch (e) {}
+    }
   }
 
   function persistData() {
@@ -1035,8 +1100,18 @@
     if (navigator.onLine && accessToken) {
       syncToGoogleDrive();
     } else {
-      updateSyncBadge(navigator.onLine ? 'local' : 'offline');
+      updateSyncBadge(navigator.onLine ? (appData.googleClientId ? 'ready' : 'local') : 'offline');
     }
+  }
+
+  function resetAllData() {
+    if (!confirm('¿Seguro que deseas borrar todas las cuentas, movimientos y recurrentes guardados localmente? (Tu Client ID se conservará)')) return;
+    const savedClientId = appData.googleClientId;
+    appData = getEmptyState();
+    appData.googleClientId = savedClientId;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    closeModals();
+    renderAll();
   }
 
   /* ==================== CÁLCULOS FINANCIEROS ==================== */
@@ -1083,22 +1158,22 @@
     const deltaSign = monthlyFlow >= 0 ? '▲ +' : '▼ ';
     document.getElementById('heroDelta').textContent = `${deltaSign}${formatMXN(monthlyFlow)} flujo recurrente/mes`;
 
-    // Sparkline SVG
+    // Sparkline SVG en tarjeta oscura
     const svg = document.getElementById('heroSparkline');
     const pts = [];
     const steps = 12;
     const stepGrowth = (monthlyFlow / 30) * (heroRangeDays / steps);
     for (let i = 0; i <= steps; i++) {
-      const val = net - (steps - i) * stepGrowth + (Math.sin(i * 1.4) * (Math.abs(net) * 0.012));
+      const val = net - (steps - i) * stepGrowth;
       pts.push(val);
     }
     const minV = Math.min(...pts);
-    const maxV = Math.max(...pts) || 1;
+    const maxV = Math.max(...pts);
     const span = (maxV - minV) || 1;
 
     const coords = pts.map((v, idx) => {
       const x = (idx / steps) * 320;
-      const y = 66 - ((v - minV) / span) * 52;
+      const y = (maxV === minV) ? 38 : (66 - ((v - minV) / span) * 52);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
 
@@ -1116,14 +1191,13 @@
 
     // Lista de movimientos recientes
     const list = document.getElementById('recentTxList');
-    const sorted = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    const sorted = [...appData.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
     if (!sorted.length) {
-      list.innerHTML = `<div class="list-item"><span class="item-sub">Sin movimientos registrados aún.</span></div>`;
+      list.innerHTML = `<div class="list-item"><span class="item-sub">Aún no tienes movimientos registrados. Usa los botones de arriba para agregar tu primer ingreso o gasto.</span></div>`;
       return;
     }
     list.innerHTML = sorted.map(tx => {
       const acc = appData.accounts.find(a => a.id === tx.accountId);
-      const isPos = tx.type === 'ingreso';
       const prefix = tx.type === 'ingreso' ? '+' : (tx.type === 'gasto' ? '−' : '⇄');
       const cls = tx.type === 'ingreso' ? 'amt-pos' : (tx.type === 'gasto' ? 'amt-neg' : '');
       return `
@@ -1132,25 +1206,29 @@
             <div class="cat-badge">${tx.category.split(' ')[0]}</div>
             <div>
               <div class="item-title">${tx.note || tx.category}</div>
-              <div class="item-sub">${tx.date} · ${acc ? acc.institution : 'Cuenta'}</div>
+              <div class="item-sub">${tx.date} · ${acc ? acc.institution : 'Sin cuenta'}</div>
             </div>
           </div>
-          <div class="item-amount ${cls}">${prefix}${formatMXN(tx.amount)}</div>
+          <div style="text-align:right;">
+            <div class="item-amount ${cls}">${prefix}${formatMXN(tx.amount)}</div>
+            <button class="delete-link" onclick="deleteTransaction('${tx.id}')">Eliminar</button>
+          </div>
         </div>
       `;
     }).join('');
   }
 
-  /* ==================== LÍNEA DE TIEMPO UNIFICADA (HISTORIAL + PROYECCIÓN) ==================== */
+  /* ==================== LÍNEA DE TIEMPO + GRÁFICO CURVO VERTICAL ==================== */
   function renderTimeline() {
     const monthsAhead = parseInt(document.getElementById('projHorizon').value, 10);
     const { net: currentNet } = getNetWorth();
     const container = document.getElementById('timelineContainer');
+    const svgOverlay = document.getElementById('timelineChartSvg');
 
-    // 1. Eventos históricos recientes (reconstruyendo patrimonio hacia atrás)
+    // 1. Eventos históricos reales
     const pastTxs = [...appData.transactions]
       .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 4);
+      .slice(0, 5);
 
     let runningPast = currentNet;
     const pastNodes = [];
@@ -1158,7 +1236,6 @@
       pastNodes.unshift({
         date: formatShortDate(tx.date),
         label: tx.note || tx.category,
-        sub: tx.type === 'ingreso' ? `+${formatMXN(tx.amount)}` : `−${formatMXN(tx.amount)}`,
         balance: runningPast,
         kind: 'past'
       });
@@ -1169,13 +1246,12 @@
     // 2. Nodo HOY
     const todayNode = {
       date: 'Hoy',
-      label: 'Patrimonio actual',
-      sub: 'Punto de partida',
+      label: 'Capital actual',
       balance: currentNet,
       kind: 'today'
     };
 
-    // 3. Simulación mes a mes hacia el futuro (Interés compuesto + Recurrentes + Créditos)
+    // 3. Simulación futura mes a mes
     let simInvestments = appData.accounts
       .filter(a => a.type === 'inversion')
       .map(a => ({ ...a, simBal: Number(a.balance) }));
@@ -1196,7 +1272,7 @@
       const targetDate = new Date(now.getFullYear(), now.getMonth() + m, 15);
       const dateStr = targetDate.toISOString().split('T')[0];
 
-      // Flujos recurrentes aplicables en este mes
+      // Recurrentes
       let monthRecNet = 0;
       appData.recurrents.forEach(r => {
         const amt = Number(r.amount);
@@ -1213,14 +1289,14 @@
       });
       simLiquid += monthRecNet;
 
-      // Interés compuesto en inversiones de renta fija (vigentes)
+      // Interés compuesto inversiones renta fija
       let monthYield = 0;
       simInvestments.forEach(inv => {
         if (inv.maturity && dateStr > inv.maturity) return;
         if (inv.invMode === 'tasa') {
           const monthlyRate = (Number(inv.invValue || 0) / 100) / 12;
           const gain = inv.simBal * monthlyRate;
-          inv.simBal += gain; // Capitalización compuesta
+          inv.simBal += gain;
           monthYield += gain;
         } else {
           const gain = Number(inv.invValue || 0);
@@ -1230,7 +1306,7 @@
       });
       totalInterestEarned += monthYield;
 
-      // Créditos: separar pago a capital (reduce deuda y liquidez) e interés (costo financiero)
+      // Créditos (capital e intereses separados)
       simDebts.forEach(cred => {
         if (cred.simBal <= 0) return;
         if (cred.maturity && dateStr > cred.maturity) return;
@@ -1244,13 +1320,11 @@
       const debtTotal = simDebts.reduce((s, d) => s + d.simBal, 0);
       const projectedNet = simLiquid + invTotal - debtTotal;
 
-      // Mostrar puntos clave en la línea (cada mes si <=12m, o cada 3/6 meses si es mayor)
       const stepFilter = monthsAhead <= 12 ? 1 : (monthsAhead <= 36 ? 3 : 6);
       if (m % stepFilter === 0 || m === monthsAhead) {
         futureNodes.push({
           date: formatShortDate(dateStr),
           label: `Mes +${m}`,
-          sub: `Rend: +${formatMXN(monthYield)}`,
           balance: projectedNet,
           kind: 'future'
         });
@@ -1258,24 +1332,73 @@
     }
 
     const allNodes = [...pastNodes, todayNode, ...futureNodes];
+    const rowHeight = 58;
+
     container.innerHTML = allNodes.map(n => `
       <div class="timeline-row ${n.kind}">
         <div class="tl-date">${n.date}</div>
-        <div class="tl-axis"><div class="tl-dot"></div></div>
-        <div class="tl-content">
-          <div>
-            <div class="tl-event-name">${n.label}</div>
-            <div class="tl-event-type">${n.sub}</div>
-          </div>
-          <div class="tl-balance">${formatMXN(n.balance)}</div>
+        <div class="tl-track">
+          <div class="tl-base-dot"></div>
+          <span class="tl-label-pill">${n.label}</span>
         </div>
+        <div class="tl-balance">${formatMXN(n.balance)}</div>
       </div>
     `).join('');
+
+    // Dibujar curva vertical SVG sobre las filas
+    const totalHeight = allNodes.length * rowHeight;
+    const svgWidth = 200;
+    svgOverlay.setAttribute('viewBox', `0 0 ${svgWidth} ${totalHeight}`);
+    svgOverlay.style.height = `${totalHeight}px`;
+
+    const balances = allNodes.map(n => n.balance);
+    const minB = Math.min(...balances);
+    const maxB = Math.max(...balances);
+    const rangeB = maxB - minB;
+
+    const points = allNodes.map((n, idx) => {
+      const y = idx * rowHeight + (rowHeight / 2);
+      // Si todos los saldos son iguales (ej. $0), centrar la curva suavemente
+      const norm = rangeB === 0 ? 0.5 : (n.balance - minB) / rangeB;
+      const x = 18 + norm * (svgWidth - 36);
+      return { x, y, kind: n.kind };
+    });
+
+    if (points.length >= 2) {
+      let pathD = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        pathD += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+
+      const areaD = `${pathD} L 8 ${points[points.length - 1].y.toFixed(1)} L 8 ${points[0].y.toFixed(1)} Z`;
+
+      const dotsSvg = points.map(p => {
+        const r = p.kind === 'today' ? 5 : 3.5;
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="#2E854B" stroke="#FFFFFF" stroke-width="1.5" />`;
+      }).join('');
+
+      svgOverlay.innerHTML = `
+        <defs>
+          <linearGradient id="tlCurveGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#2E854B" stop-opacity="0.04"/>
+            <stop offset="100%" stop-color="#2E854B" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaD}" fill="url(#tlCurveGrad)" />
+        <path d="${pathD}" fill="none" stroke="#2E854B" stroke-width="2.5" stroke-linecap="round" />
+        ${dotsSvg}
+      `;
+    } else {
+      svgOverlay.innerHTML = '';
+    }
 
     const finalBal = futureNodes.length ? futureNodes[futureNodes.length - 1].balance : currentNet;
     const growthPct = currentNet > 0 ? (((finalBal - currentNet) / currentNet) * 100).toFixed(1) : '0.0';
 
-    document.getElementById('statGrowth').textContent = `${growthPct >= 0 ? '+' : ''}${growthPct}%`;
+    document.getElementById('statGrowth').textContent = `${Number(growthPct) >= 0 ? '+' : ''}${growthPct}%`;
     document.getElementById('statFinal').textContent = formatMXN(finalBal);
     document.getElementById('statInterest').textContent = `+${formatMXN(totalInterestEarned)}`;
   }
@@ -1297,7 +1420,7 @@
 
     const instNames = Object.keys(grouped);
     if (!instNames.length) {
-      container.innerHTML = `<div class="inst-card"><span class="item-sub">Agrega tu primera cuenta bancaria, inversión o crédito.</span></div>`;
+      container.innerHTML = `<div class="inst-card"><span class="item-sub">Aún no has agregado instituciones. Toca "+ Agregar producto" para registrar cuentas de débito, inversiones o créditos.</span></div>`;
       return;
     }
 
@@ -1357,7 +1480,7 @@
     });
 
     if (!filtered.length) {
-      list.innerHTML = `<div class="list-item"><span class="item-sub">No hay flujos recurrentes en esta categoría.</span></div>`;
+      list.innerHTML = `<div class="list-item"><span class="item-sub">No hay flujos recurrentes registrados. Agrega tu sueldo, beca o gastos fijos para calcular tu proyección.</span></div>`;
       return;
     }
 
@@ -1390,6 +1513,7 @@
     document.getElementById(`view-${tab}`).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
+    if (tab === 'proyeccion') renderTimeline();
   }
 
   function setHeroRange(days, btn) {
@@ -1411,6 +1535,10 @@
   }
 
   function openTxModal(type) {
+    if (!appData.accounts.length) {
+      alert('Primero registra al menos una cuenta en la pestaña "Cuentas" para asociar tus movimientos.');
+      return;
+    }
     document.getElementById('txType').value = type;
     const titles = { ingreso: 'Registrar Ingreso', gasto: 'Registrar Gasto', transferencia: 'Registrar Transferencia' };
     document.getElementById('txModalTitle').textContent = titles[type];
@@ -1456,6 +1584,11 @@
     });
 
     closeModals();
+    persistData();
+  }
+
+  function deleteTransaction(id) {
+    appData.transactions = appData.transactions.filter(t => t.id !== id);
     persistData();
   }
 
@@ -1541,8 +1674,9 @@
     persistData();
   }
 
-  /* ==================== SINCRONIZACIÓN CON GOOGLE DRIVE ==================== */
+  /* ==================== SINCRONIZACIÓN PERSISTENTE CON GOOGLE DRIVE ==================== */
   function openDriveModal() {
+    document.getElementById('googleClientIdInput').value = appData.googleClientId || '';
     document.getElementById('modalDrive').classList.add('open');
   }
 
@@ -1557,46 +1691,76 @@
       dot.classList.add('syncing');
       txt.textContent = 'Sincronizando...';
     } else if (status === 'offline') {
-      txt.textContent = 'Sin conexión (Guardado local)';
+      txt.textContent = 'Sin conexión (Local)';
+    } else if (status === 'ready') {
+      dot.classList.add('online');
+      txt.textContent = 'Drive Listo (Tocar para sync)';
     } else {
       txt.textContent = 'Local (Conectar Drive)';
     }
   }
 
-  function connectGoogleDrive() {
-    const clientId = document.getElementById('googleClientIdInput').value.trim();
-    if (!clientId) {
-      alert('Ingresa tu Client ID de Google Cloud para conectar.');
-      return;
-    }
-    appData.googleClientId = clientId;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-
-    if (typeof google === 'undefined' || !google.accounts) {
-      alert('La librería de Google aún está cargando o no hay internet.');
-      return;
-    }
-
+  function initGoogleTokenClient(clientId, silent = false) {
+    if (typeof google === 'undefined' || !google.accounts) return false;
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope: 'https://www.googleapis.com/auth/drive.appdata',
       callback: async (resp) => {
-        if (resp.error) return;
+        if (resp.error) {
+          updateSyncBadge('ready');
+          return;
+        }
         accessToken = resp.access_token;
+        const expiresInMs = (Number(resp.expires_in) || 3500) * 1000;
+        localStorage.setItem(TOKEN_CACHE_KEY, JSON.stringify({
+          token: accessToken,
+          clientId: clientId,
+          expiresAt: Date.now() + expiresInMs - 60000
+        }));
         closeModals();
         await pullOrPushDrive();
       }
     });
-    tokenClient.requestAccessToken({ prompt: '' });
+    tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
+    return true;
+  }
+
+  function connectGoogleDrive(interactive = true) {
+    const inputVal = document.getElementById('googleClientIdInput').value.trim();
+    const clientId = inputVal || appData.googleClientId;
+    if (!clientId) {
+      if (interactive) alert('Ingresa tu Client ID de Google Cloud para conectar.');
+      return;
+    }
+
+    // Guardar Client ID permanentemente
+    appData.googleClientId = clientId;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+    if (accessToken && !interactive) {
+      pullOrPushDrive();
+      return;
+    }
+
+    if (!initGoogleTokenClient(clientId, !interactive) && interactive) {
+      alert('La librería de Google aún está cargando o no hay conexión a internet.');
+    }
   }
 
   async function pullOrPushDrive() {
+    if (!accessToken) return;
     updateSyncBadge('syncing');
     try {
       const searchRes = await fetch(
         "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='patrimonio_nelson.json'&fields=files(id,modifiedTime)",
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
+      if (searchRes.status === 401) {
+        accessToken = null;
+        localStorage.removeItem(TOKEN_CACHE_KEY);
+        updateSyncBadge('ready');
+        return;
+      }
       const searchJson = await searchRes.json();
 
       if (searchJson.files && searchJson.files.length > 0) {
@@ -1608,8 +1772,11 @@
         );
         const remoteData = await fileRes.json();
 
-        if (new Date(remoteData.lastUpdated) > new Date(appData.lastUpdated)) {
-          appData = { ...appData, ...remoteData, driveFileId: file.id };
+        // Sincronizar si el archivo remoto tiene datos más recientes
+        const localHasData = appData.accounts.length > 0 || appData.transactions.length > 0 || appData.recurrents.length > 0;
+        if (!localHasData || new Date(remoteData.lastUpdated) > new Date(appData.lastUpdated)) {
+          const keepClientId = appData.googleClientId;
+          appData = { ...getEmptyState(), ...remoteData, googleClientId: keepClientId, driveFileId: file.id };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           renderAll();
           updateSyncBadge('synced');
@@ -1619,7 +1786,7 @@
       await syncToGoogleDrive();
     } catch (err) {
       console.error('Drive error:', err);
-      updateSyncBadge('local');
+      updateSyncBadge('ready');
     }
   }
 
@@ -1667,6 +1834,7 @@
 
   window.addEventListener('online', () => {
     if (accessToken) syncToGoogleDrive();
+    else if (appData.googleClientId) connectGoogleDrive(false);
     else updateSyncBadge('local');
   });
   window.addEventListener('offline', () => updateSyncBadge('offline'));
@@ -1675,9 +1843,25 @@
     navigator.serviceWorker.register('sw.js').catch(console.error);
   }
 
+  // Inicialización y auto-reconexión silenciosa al recargar la página
   loadLocalData();
   renderAll();
-  updateSyncBadge(navigator.onLine ? 'local' : 'offline');
+
+  window.addEventListener('load', () => {
+    if (!navigator.onLine) {
+      updateSyncBadge('offline');
+      return;
+    }
+    if (accessToken) {
+      pullOrPushDrive();
+    } else if (appData.googleClientId) {
+      updateSyncBadge('ready');
+      // Intentar reconexión silenciosa automática tras cargar librería de Google
+      setTimeout(() => connectGoogleDrive(false), 1200);
+    } else {
+      updateSyncBadge('local');
+    }
+  });
 </script>
 </body>
 </html>
